@@ -14,12 +14,39 @@ gives a square case. If $n$ bases of a rank-$n$ matroid share a set of at
 least $35n/36$ elements, they can be permuted within their rows so that all
 $n$ columns are bases.
 
+> **A square example.** Suppose 72 bases of rank 72 all contain the same 70
+> elements. Contracting those elements leaves 72 bases of rank 2, exactly at
+> the width bound. The rectangular theorem fills two cells in each row and
+> column. Seventy perfect matchings fill the vacant cells, one for each common
+> element. This is [Corollary 1.2](paper/rota_rectangular.pdf#page=1) with $n=72$.
+
 | Resource | Link |
 |---|---|
 | Paper | [A linear bound for the rectangular Rota basis problem](paper/rota_rectangular.pdf) · [LaTeX source](paper/rota_rectangular.tex) |
-| Lean 4 / Mathlib proof | [Theorem 1.1](RotaRectangular/Theorem.lean) · [Corollary 1.2](RotaRectangular/Theorem.lean) |
-| Checks | [Statements in Mathlib terms and axioms](Audit.lean) · [Build and kernel replay](scripts/verify.py) |
+| Lean 4 / Mathlib proof | [Theorem 1.1](RotaRectangular/Theorem.lean#L69) · [Corollary 1.2](RotaRectangular/Theorem.lean#L93) |
+| Checks | [Ancillary files](paper/README.txt) · [Statements in Mathlib terms and axioms](Audit.lean) · [Build and kernel replay](scripts/verify.py) |
 | Finite examples | [Python checks of Lemma 5.1](scripts/check_compression.py) |
+
+## From rank tests to a partition
+
+A cell can hold at most one entry. First give entries permission to use cells
+without requiring them to choose a single destination. A rank test asks whether
+some group of entries would have too little room in the permitted columns.
+
+The [simplex argument](paper/rota_rectangular.pdf#page=4) finds permissions
+that pass all the tests at once. The key difficulty is breaking ties without
+losing continuity. [Section 6](paper/rota_rectangular.pdf#page=8) bounds the
+number of ties at each scale by counting independent ratios. Deleting redundant
+permissions then leaves one destination per entry.
+
+## Related results
+
+[Arndt, Moseley, Pruhs and Zlatin, §6.1](https://arxiv.org/html/2508.19473v3#S6.SS1)
+ask for $\max(m,r)$ rainbow independent sets and give an algorithm with
+$m+r-1$ parts. Here the exact count follows by an existence proof.
+[Ercan, Theorem B](https://arxiv.org/pdf/2612.11136#page=2) gives stronger
+online guarantees for vector spaces in certain characteristics.
+The unrestricted square case remains open in this paper.
 
 ## The theorems (`RotaRectangular/Theorem.lean`)
 
@@ -31,9 +58,9 @@ theorem rectangularBases (M : Matroid α) (B : Fin m → Finset α)
       Set.range (fun k => π (i,k)) = ↑(B i)) ∧ ∃ Q, Rainbow M π Q
 ```
 
-An occurrence is a pair in `Occ m r = Fin m × Fin r`, a row and a position
-in it. The map `π` enumerates each input basis without repetition. Copies of
-one label in different rows stay distinct. `Rainbow M π Q` says that every
+An [occurrence](RotaRectangular/Partition.lean#L16) is a pair in `Occ m r = Fin m × Fin r`,
+a row and a position in it. The map `π` enumerates each input basis without repetition. Copies of
+one label in different rows stay distinct. [`Rainbow M π Q`](RotaRectangular/Partition.lean#L47) says that every
 occurrence lies in exactly one of the $m$ sets `Q j`, and that each `Q j`
 has $r$ occurrences from distinct rows with distinct labels forming a basis of `M`.
 
@@ -43,7 +70,7 @@ theorem commonCore (M : Matroid α) (B : Fin n → Finset α) (K : Finset α)
     (common : ∀ i, K ⊆ B i) (large : 35*n ≤ 36*K.card) : Grid M B
 ```
 
-`Grid M B` gives an $n\times n$ array whose $i$th row enumerates `B i` and
+[`Grid M B`](RotaRectangular/Core.lean#L12) gives an $n\times n$ array whose $i$th row enumerates `B i` and
 whose columns are bases. The size condition on the common set is written
 without fractions. The statement includes $n=0$ and residual rank zero.
 
@@ -87,6 +114,13 @@ mention only Mathlib notions.
 | [Core.lean](RotaRectangular/Core.lean) | Restoring a common set after contraction |
 | [Theorem.lean](RotaRectangular/Theorem.lean) | The score construction at width $36r$, Theorem 1.1 and Corollary 1.2 |
 
+## Differences from the paper’s proofs
+
+The paper counts the number of independent multipliers by transcendence
+degree. [Parameters.lean](RotaRectangular/Parameters.lean) expresses the same
+bound using Mathlib's algebraic matroid. The proof of the square corollary
+also handles residual rank zero, where the matchings alone fill the grid.
+
 ## Building
 
 Install [elan](https://github.com/leanprover/elan), Git and Python 3.10 or
@@ -108,6 +142,12 @@ To run the finite checks of the compression lemma, use
 library. It covers 274,900 triples of two flat profiles and a scale on five
 small matroids. These examples test the formulas of Lemma 5.1 and prove
 nothing beyond the cases enumerated.
+
+To rebuild the [paper](paper/README.txt) with TeX Live, run
+
+```sh
+(cd paper && latexmk -pdf -halt-on-error rota_rectangular.tex)
+```
 
 ## License
 

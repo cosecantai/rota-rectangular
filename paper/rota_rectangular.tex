@@ -3,7 +3,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage[margin=1.15in]{geometry}
-\usepackage{booktabs,array,enumitem,tikz}
+\usepackage{microtype,booktabs,array,enumitem,tikz}
 \usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
 \hypersetup{pdfauthor={Sidhartha Mani and Pranjal Mittal},pdftitle={A linear bound for the rectangular Rota basis problem}}
 \colorlet{ink}{black}
@@ -50,7 +50,7 @@ Both statements are formalized in Lean 4.
 \end{abstract}
 \maketitle
 
-\section{The partition problem}\label{sec:intro}
+\section{Introduction}\label{sec:intro}
 Let $m,r$ be positive integers and let $B_1,\ldots,B_m$ be bases of a
 rank-$r$ matroid. A label $x$ in row $i$ gives the occurrence $(i,x)$.
 A set of occurrences is \emph{rainbow} if it contains at most one occurrence
@@ -122,11 +122,11 @@ to compare all rows with one system of flats.
 \begin{center}
 \small
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}p{.245\linewidth}p{.355\linewidth}p{.153\linewidth}p{.18\linewidth}@{}}
+\begin{tabular}{@{}p{.233\linewidth}p{.340\linewidth}p{.159\linewidth}p{.19\linewidth}@{}}
 \toprule
 \textbf{Result} & \textbf{Input} & \textbf{Width} & \textbf{Output}\\
 \midrule
-Arndt et al.\ \cite{ampz} & Any matroid on occurrences & All $m$ & $m+r-1$ independent sets\\[3pt]
+Arndt et al.\ \cite{ampz} & Any matroid on occurrences & All $m$ & $m+r-1$\newline\mbox{independent sets}\\[3pt]
 Ercan \cite[Thm.\ B]{ercan} & Vector bases in characteristic $0$ or $q$ & $m\ge q-1$ & $m$ bases online\\[3pt]
 Lin \cite[Thm.\ 1.1]{lin} & Split matroid, disjoint bases & $m\ge r$ & $m$ bases\\[3pt]
 Lin \cite[Thm.\ 1.2]{lin} & $N$ or $N^*$ paving, arbitrary overlaps & $m\ge r$ & $m$ bases\\[3pt]
@@ -771,6 +771,7 @@ formalization, literature comparisons and the preparation of the manuscript.
 The agent cosecant.ai is a product of Coresource AI, Inc., with which the
 authors are affiliated.
 
+\clearpage
 \begin{thebibliography}{10}
 \bibitem{ampz}
 S.~Arndt, B.~Moseley, K.~Pruhs and M.~Zlatin.
