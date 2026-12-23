@@ -1,0 +1,831 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{booktabs,array,enumitem,tikz}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{pdfauthor={Sidhartha Mani and Pranjal Mittal},pdftitle={A linear bound for the rectangular Rota basis problem}}
+\colorlet{ink}{black}
+\colorlet{teal}{black!60}
+\colorlet{lineblue}{black!35}
+\setlist{nosep,leftmargin=1.9em,topsep=3pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\numberwithin{equation}{section}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\pos}[1]{\left[#1\right]_+}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert_\infty}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\hexcite}[1]{\href{https://hexagonmath.org/#1}{Hexagon #1}}
+\newcommand{\term}[1]{\textbf{#1.}}
+\newcommand{\repo}{https://github.com/cosecantai/rota-rectangular}
+\emergencystretch=1.5em
+
+\title[A linear bound for the rectangular Rota basis problem]{A linear bound for the rectangular Rota basis problem}
+\author{Sidhartha Mani}
+\author{Pranjal Mittal}
+\address{Coresource AI, Inc., San Francisco, CA, USA}
+\email[S. Mani]{sid@coresource.ai}
+\email[P. Mittal]{pranjal@coresource.ai}
+
+\subjclass[2020]{05B35, 05B15, 05D15, 52B40}
+\keywords{Rota's basis conjecture, matroids, rainbow bases, matroid intersection, Sperner's lemma}
+
+\begin{document}
+\begin{abstract}
+Given $m$ bases of one rank-$r$ matroid, regard each basis as a color class and
+distinguish occurrences of repeated elements. We prove that for $m\ge 36r$ all
+$mr$ occurrences admit a partition into $m$ bases, each meeting every color
+class at most once. This gives the exact number of parts in a range of the
+generalized Rota basis conjecture. We express the problem as a family of
+rank tests and use Sperner's lemma to satisfy them simultaneously. The main
+step bounds how many cells can have tied choices by measuring, across
+several scales, the ranks of nested flats. As a consequence, the square
+problem holds whenever all $n$ input bases share at least $35n/36$ elements.
+Both statements are formalized in Lean 4.
+\end{abstract}
+\maketitle
+
+\section{The partition problem}\label{sec:intro}
+Let $m,r$ be positive integers and let $B_1,\ldots,B_m$ be bases of a
+rank-$r$ matroid. A label $x$ in row $i$ gives the occurrence $(i,x)$.
+A set of occurrences is \emph{rainbow} if it contains at most one occurrence
+from each row. It is a \emph{basis} if it has size $r$ and its labels have
+rank $r$. In particular a basis cannot repeat a label.
+
+\begin{theorem}\label{thm:main}
+If $m\ge 36r$, the occurrences of $B_1,\ldots,B_m$ can be partitioned into
+$m$ rainbow bases. The input bases may coincide or overlap arbitrarily.
+\end{theorem}
+
+Equivalently, one can place the occurrences in an $m\times m$ array, keeping
+each in its prescribed row, so that each row and column has $r$ filled cells
+and each column is a basis. We call $m$ the width. At $m=r$ the array is full
+and the question is Rota's basis conjecture. The theorem gives no assertion
+at that width. A contraction does give a square case.
+
+\begin{corollary}\label{cor:core}
+Suppose that $n$ bases of a rank-$n$ matroid have a set of $n-r$ elements in
+common, where $0\le r\le n/36$. They can be permuted within their rows so that
+all $n$ columns are bases.
+\end{corollary}
+
+\begin{center}
+\begin{minipage}[c]{.405\linewidth}
+\centering
+\begin{tikzpicture}[x=.58cm,y=-.49cm, every node/.style={font=\small}]
+\foreach \a/\b/\v in {1/1/a,1/2/b,2/2/c,2/3/a,3/3/d,3/4/b,4/4/c,4/1/d}{
+ \fill[teal!11] (\b-.5,\a-.5) rectangle (\b+.5,\a+.5);
+ \node[text=ink] at (\b,\a) {$\v$};}
+\foreach \a/\v in {1/{a,b},2/{a,c},3/{b,d},4/{c,d}}{
+ \node[left,text=ink] at (.43,\a) {$\{\v\}$};
+ \node[text=teal,font=\sffamily\scriptsize] at (\a,0) {\a};}
+\foreach \a in {.5,1.5,2.5,3.5,4.5}{
+ \draw[lineblue,thin] (.5,\a)--(4.5,\a);
+ \draw[lineblue,thin] (\a,.5)--(\a,4.5);}
+\node[text=ink,font=\sffamily\scriptsize,left] at (.43,0) {Input};
+\end{tikzpicture}
+\end{minipage}%
+\begin{minipage}[c]{.585\linewidth}
+\small
+\term{A small example} Take the uniform rank-two matroid on
+$\{a,b,c,d\}$. Any two distinct labels form a basis. The two occurrences
+of $a$ go to columns 1 and 3. Each column uses distinct rows and
+distinct labels. This example at width four illustrates the arrangement
+outside the sufficient bound in Theorem~\ref{thm:main}.
+\end{minipage}
+\end{center}
+\noindent
+The argument is existential. It uses neither a linear representation of the
+matroid nor a choice of the occupied cells in advance.
+
+This problem was suggested to us by Utkarsh
+Gupta.\footnote{\href{mailto:utkarshgupta99@gmail.com}{\texttt{utkarshgupta99@gmail.com}}}
+
+\subsection{Relation to other versions}
+Arndt, Moseley, Pruhs and Zlatin \cite[Section 6.1, Conjecture 1]{ampz}
+ask for a partition into $\max\{m,r\}$ rainbow independent sets and give a
+polynomial-time construction with $m+r-1$ parts
+\cite[Theorem 6.1]{ampz}. The two elementary lower bounds come from the
+$mr$ occurrences, at most $r$ in a part, and the $r$ entries in one row,
+at most one in a part. When $m\ge r$, equality forces every part to be a
+basis. Theorem~\ref{thm:main} attains this bound for $m\ge 36r$.
+
+The occurrence matroid introduced below lets us view the input as disjoint
+color classes. The condition on rows is independence in a second matroid,
+a partition matroid of capacity one on each row. Topological methods already
+appear in bounds for coloring intersections of matroids, for instance in
+Berger and Guo \cite{bg}. Our argument uses the given partition into bases
+to compare all rows with one system of flats.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{.245\linewidth}p{.355\linewidth}p{.153\linewidth}p{.18\linewidth}@{}}
+\toprule
+\textbf{Result} & \textbf{Input} & \textbf{Width} & \textbf{Output}\\
+\midrule
+Arndt et al.\ \cite{ampz} & Any matroid on occurrences & All $m$ & $m+r-1$ independent sets\\[3pt]
+Ercan \cite[Thm.\ B]{ercan} & Vector bases in characteristic $0$ or $q$ & $m\ge q-1$ & $m$ bases online\\[3pt]
+Lin \cite[Thm.\ 1.1]{lin} & Split matroid, disjoint bases & $m\ge r$ & $m$ bases\\[3pt]
+Lin \cite[Thm.\ 1.2]{lin} & $N$ or $N^*$ paving, arbitrary overlaps & $m\ge r$ & $m$ bases\\[3pt]
+Theorem~\ref{thm:main} & Any matroid, arbitrary overlaps & $m\ge 36r$ & $m$ bases\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent
+All entries use every occurrence exactly once and have rainbow parts.
+Ercan's theorem also gives online placement. Here $q$ is the first prime
+greater than $r$, and $N$ is the simplification
+of the restriction to the union of the input bases. Ercan also specifies
+an incidence graph in advance and allows each basis to be placed on arrival.
+Our choices may depend on the entire input.
+
+In the square case Montgomery and Sauermann \cite{ms} give an asymptotically
+tight packing and cover. Another relaxation duplicates each occurrence of
+a square instance $k$ times before partitioning into $kr$ rainbow bases
+with respect to the original rows, as in Lin \cite[Theorem 1.2]{lattice}
+for $k\ge 2r^5$. Here increasing $m$ permits independently chosen rows
+and there is no duplication of the given instance. In characteristic
+zero, Ercan \cite[Theorem A]{cyclic} also allows fresh inputs at
+width $m=kr$ for $k\ge\lceil r/2\rceil$. That theorem prescribes
+cyclic destinations and makes every output transversal to the $r$
+groups of inputs.
+
+For the common-set corollary the restriction is on the intersection of
+all rows. Schubr \cite{schubr} studies a different restriction, on the
+number of rows that differ from a fixed basis. Neither restriction
+implies the other. For example, in a uniform matroid all $n$ rows
+can be distinct and share $n-1$ elements. Conversely, even one
+exceptional row can be disjoint from the repeated basis.
+
+Chow's rectangular problem uses $n$ color classes of size $b<n$
+in rank $n$, and asks for $b$ rainbow bases. Lin's graphic
+counterexamples \cite{chow} concern that formulation. Here every
+color class already has full rank and the number of colors exceeds
+the rank.
+
+\subsection{Idea of the proof}
+We first allow each cell to name at most one occurrence that could fill it.
+An occurrence may have several such permissions. A rank test records a
+possible obstruction to assigning occurrences to columns. It suffices to
+choose permissions that rule out every obstruction.
+
+We put a probability distribution on the tests. A cell can choose among
+occurrences with a positive gap between a row value and a column value.
+The scores vary continuously, even though their
+maximizers may change abruptly. Only a unique positive maximizer gives
+a permission. The sets on which a given permission is awarded are open.
+A simplex argument will therefore suffice if at each distribution
+some awarded permission hits a test in its support.
+
+To rule out ties everywhere, we perturb the scores by algebraically
+independent factors. Every tied cell then needs a parameter to explain its
+tie. A global parameter count alone gives a weak bound when only a few
+cells have positive scores. We compress the row and column values towards
+a common center at a scale depending on the cell. A rank estimate bounds
+the number of parameters needed at each scale in the aggregate.
+A matching pairs each active cell with a parameter of at least
+its scale, giving the final inequality.
+
+\section{A finite family of rank tests}\label{sec:tests}
+
+\subsection{The occurrence matroid}
+Let $R_i=\{(i,x):x\in B_i\}$, let $E=\bigsqcup_iR_i$, and let $\pi$
+forget the row index. Write $\rho(S)$ for the rank of $\pi(S)$ in the
+original matroid for $S\subseteq E$. This is a matroid rank function.
+Indeed the size bound and monotonicity are immediate, and submodularity
+follows from
+$\pi(S\cup T)=\pi(S)\cup\pi(T)$ and
+$\pi(S\cap T)\subseteq\pi(S)\cap\pi(T)$.
+Each $R_i$ is independent of size $r$, so $E$ is loopless and has rank $r$.
+All further arguments concern this finite matroid.
+
+Recall that the rank of a set is a nonnegative integer bounded by its
+cardinality. Ranks are monotone and satisfy
+$\rho(S)+\rho(T)\ge \rho(S\cup T)+\rho(S\cap T)$.
+A set is independent if its rank is its size. Adding one element increases
+rank by at most one. We write $\cl(S)$ for the elements whose addition to
+$S$ leaves rank unchanged. Submodularity makes a zero increase persist
+on supersets. Consequently $\cl$ is monotone, preserves rank and is
+idempotent. A \emph{flat} is a closed set. Intersections of flats are flats,
+and a strict inclusion between flats strictly increases rank.
+
+\subsection{Choosing allowed cells}
+Let $[m]=\{1,\ldots,m\}$. A \emph{permission} $(e,j)\in E\times[m]$
+allows $e\in R_i$ to be placed in cell $(i,j)$. A choice is admissible
+if it includes at most one permission for each cell. Write $P_j$ for
+the occurrences permitted in column $j$.
+
+Let $\mathcal A$ consist of all tuples $a=(U^a,F^a_1,\ldots,F^a_m)$
+with $U^a\subseteq E$, each $F^a_j\subseteq E$, and
+\begin{equation}\label{eq:deficit}
+  |U^a|>\sum_{j=1}^m \rho(F^a_j).
+\end{equation}
+We call $a$ a \emph{test}. The finite set $\mathcal A$ is nonempty since a
+singleton and $m$ empty sets give a test. A permission $(e,j)$
+\emph{hits} $a$ when $e\in U^a\setminus F^a_j$.
+
+\begin{lemma}\label{lem:rado}
+An admissible choice permits a partition as in Theorem~\ref{thm:main} if
+and only if it hits all tests.
+\end{lemma}
+\begin{proof}
+If a test is missed, every member of $U^a$ assigned to column $j$
+belongs to $F^a_j$. The available ranks sum to less than $|U^a|$.
+
+Conversely, assume all tests are hit. For every $U\subseteq E$ we have
+\begin{equation}\label{eq:rado}
+ \sum_j \rho(U\cap P_j)\ge |U|.
+\end{equation}
+Otherwise $U$ together with $F_j=U\cap P_j$ gives a missed test.
+Here is the finite selection argument underlying Rado's criterion
+\cite{rado}. Among the families $Q_j\subseteq P_j$ that still satisfy
+\eqref{eq:rado}, choose one minimizing $\sum_j|Q_j|$. Every occurrence
+belongs to some $Q_j$ by the singleton inequality.
+
+Suppose $e\in Q_i\cap Q_j$ for $i\ne j$. Let $Q^{(i)}$ denote the
+family after deleting $e$ from $Q_i$ alone, and define $Q^{(j)}$
+similarly. By minimality there are sets $U,V$, both containing $e$,
+for which the corresponding rank sums fall short. Thus
+\[
+ \sum_k\left(\rho(U\cap Q^{(i)}_k)+\rho(V\cap Q^{(j)}_k)\right)
+ \le |U|+|V|-2 .
+\]
+For each $k$, the two sets in the summand have union
+$(U\cup V)\cap Q_k$. Their intersection contains
+$((U\cap V)\setminus\{e\})\cap Q_k$. Submodularity, monotonicity and
+the original inequalities for $Q$ bound the same sum below by
+$|U\cup V|+|(U\cap V)\setminus\{e\}|=|U|+|V|-1$, a contradiction.
+
+The $Q_j$ now partition $E$. Applying \eqref{eq:rado} to $E$ forces
+$\sum_j\rho(Q_j)\ge mr$. Each rank is at most $r$ and each size
+at least its rank. Thus every $Q_j$ is a basis of size $r$, and
+admissibility makes it rainbow.
+\end{proof}
+
+\section{From local choices to simultaneous hits}\label{sec:local}
+Write $\Delta$ for the probability simplex on $\mathcal A$. A distribution
+$p\in\Delta$ is a vector of test weights $(p_a)_{a\in\mathcal A}$.
+
+\begin{lemma}\label{lem:sperner}
+For each test $a$ let $O_a$ be an open subset of $\Delta$.
+Suppose that for every $p\in\Delta$ some $a$ satisfies $p_a>0$ and
+$p\in O_a$. Then $\bigcap_a O_a$ is nonempty.
+\end{lemma}
+\begin{proof}
+The sets $W_a=O_a\cap\{p:p_a>0\}$ form a finite open cover of the
+compact simplex. Choose $\delta>0$ such that the relative ball of
+radius $\delta$ about each $p$ lies in some $W_a$. Label $p$ by one
+such $a$. Since $p_a>0$, every face receives labels only from that face.
+
+For clarity we recall the parity proof of Sperner's lemma \cite{sperner}.
+In dimension zero there is one labeled point. In dimension $d\ge1$ number
+the labels $1,\ldots,d+1$. Count incidences of top simplices with facets
+carrying all of $1,\ldots,d$. Interior facets contribute twice. A boundary
+facet so labeled must lie opposite vertex $d+1$, where induction gives an
+odd number. Each top simplex contributes once if fully labeled, twice if
+it has the first $d$ labels but lacks the last, and zero otherwise. Hence
+there is an odd number of fully labeled top simplices.
+
+Use repeated barycentric subdivision. The simplices on barycenters of
+nested nonempty faces triangulate each simplex by coning its subdivided
+boundary to its barycenter, compatibly on common faces. The mesh contracts
+by a factor at most $d/(d+1)$ per subdivision for $d\ge1$. Indeed, the
+barycenter of the larger of two nested faces is a convex combination of
+the smaller barycenter and the mean of the added vertices, with weight
+at most $d/(d+1)$ on the latter. Subdivide until the mesh is less than
+$\delta$ and take a fully labeled simplex. Each of its vertices lies
+within $\delta$ of a vertex of every label $a$ and thus belongs to
+every $O_a$. In dimension zero the assertion is immediate.
+\end{proof}
+
+
+\subsection{Values attached to flats}\label{sec:profiles}
+For a nonnegative vector $w$ on $E$, write $W_t=\{e:w(e)\ge t\}$ and
+$W_{>t}=\{e:w(e)>t\}$. We use the corresponding uppercase letter for
+the threshold sets of other vectors as well. A \emph{flat profile} is a
+nonnegative vector all of whose positive threshold sets are flats.
+Finiteness implies that its strict thresholds at $t\ge0$ are flats too.
+
+Closing every positive threshold of $w$ defines a flat profile $\bar w$
+by $\{\bar w\ge t\}=\cl(W_t)$ for $t>0$. The sets are nested, constant
+immediately to the left of and including each positive $t$, and eventually
+empty since there are no loops. They therefore determine the vector
+uniquely. We have $\bar w\ge w$ and
+$\{\bar w>t\}=\cl(W_{>t})$ for $t\ge0$. Moreover
+\begin{equation}\label{eq:lipschitz}
+ \norm{\bar w-\bar w'}\le \norm{w-w'}.
+\end{equation}
+Indeed if the right side is $\epsilon$ then $W_t\subseteq W'_{t-\epsilon}$
+for $t>\epsilon$, and closure preserves this inclusion. Interchanging
+the two vectors gives the other inequality.
+
+For a nonnegative $w$ put
+\[
+   f(w)=\int_0^\infty \rho(W_t)\,dt
+       =\max_{I\text{ independent}}\sum_{e\in I}w(e).
+\]
+All threshold integrals in the proof integrate step functions with finite
+support up to endpoints. For the equality, the threshold counts
+$|I\cap W_t|$ are bounded by the ranks. Scanning elements in decreasing
+weight order and accepting each rank increase attains the rank after each
+complete block of equal weights, since rejected elements remain spanned.
+Thus $f$ is convex, and $f(\bar w)=f(w)$ by rank preservation.
+
+\subsection{Averages of deficient tests}
+Fix $p\in\Delta$ and set
+\[
+ u(e)=\sum_{a:e\in U^a}p_a,\qquad
+ v_j(e)=\sum_{a:e\in F^a_j}p_a,\qquad
+ x_i=\overline{u\ind_{R_i}},\qquad y_j=\bar v_j .
+\]
+In defining $x_i$ we restrict to the row by setting all other coordinates
+to zero \emph{before} closing. Put $U_i(t)=\{e\in R_i:u(e)\ge t\}$.
+Then $X_{i,t}=\cl(U_i(t))$ for $t>0$ and $x_i=u$ on $R_i$, since
+no subset of an independent row spans another member of that row.
+All $x_i,y_j$ are continuous functions of $p$ with values in $[0,1]^E$.
+
+The defects in \eqref{eq:deficit} are positive integers. Convexity gives
+\begin{equation}\label{eq:h}
+ h:=\sum_{e\in E}u(e)-\sum_j f(y_j)
+ \ \ge\ \sum_{a\in\mathcal A}p_a
+ \left(|U^a|-\sum_j\rho(F^a_j)\right)\ \ge\ 1 .
+\end{equation}
+For $e\in R_i$ the implication
+\begin{equation}\label{eq:hit}
+ x_i(e)>y_j(e)\quad\Longrightarrow\quad
+ (e,j)\ \text{hits a test of positive $p$-weight}
+\end{equation}
+holds because $u(e)>v_j(e)$. We will award permissions only for
+such strict gaps.
+
+\section{A common center for the row and column profiles}\label{sec:center}
+Write $[b]_+=\max\{b,0\}$ and define
+\[
+ M_{ij}=\max_{e\in R_i}\pos{x_i(e)-y_j(e)},\qquad
+ L=\sum_{i,j} M_{ij},\qquad M_*=\max_{i,j}M_{ij}.
+\]
+We need both a bound on the single largest gap and a collective bound on
+the deviation of the profiles from one center. For each cell define
+\begin{align*}
+ A_{ij}&=\int_0^\infty |U_i(t)\setminus Y_{j,t}|\,dt,\\
+ B_{ij}&=\int_0^\infty \bigl(\rho(Y_{j,t})-|U_i(t)\cap Y_{j,t}|\bigr)\,dt .
+\end{align*}
+Both quantities are nonnegative by row independence. The first is the sum
+of positive gaps on row $i$ against column $j$, and their difference is
+$\sum_{e\in R_i}u(e)-f(y_j)$. Summing and applying \eqref{eq:h} yields
+\begin{equation}\label{eq:AB}
+ 0\le\sum_{i,j}B_{ij}=\sum_{i,j} A_{ij}-mh
+                  < \sum_{i,j} A_{ij}\le rL.
+\end{equation}
+In particular $L>0$.
+
+\begin{lemma}\label{lem:peak}
+For $m\ge36r$ we have
+\[
+ M_*<\frac{m+r}{m-1}\frac{L}{m}\le \frac{37}{35}\frac{L}{m}.
+\]
+\end{lemma}
+\begin{proof}
+For every $e\in E$, even outside row $i$, we claim
+\[
+ -B_{ij}\le x_i(e)-y_j(e)\le M_{ij}.
+\]
+For the upper bound, if $t>M_{ij}$ then
+$U_i(t)\subseteq Y_{j,t-M_{ij}}$. The latter is a flat, so contains
+$X_{i,t}$. For the lower bound consider $x_i(e)<t\le y_j(e)$.
+Then $U_i(t)\cap Y_{j,t}$ is an independent subset of $Y_{j,t}$ which
+does not span $e\in Y_{j,t}$. The integrand defining $B_{ij}$ is at
+least one throughout that interval.
+
+Choose $i,j,e$ attaining the positive maximum $M_*$. Interpolating from
+$x_i(e)$ through $y_\ell(e)$ and $x_k(e)$ to $y_j(e)$ gives
+\[
+ M_*\le M_{i\ell}+B_{k\ell}+M_{kj}\qquad (k,\ell\in[m]).
+\]
+Sum over $k,\ell$. The sum of the $i$th row and $j$th column of the
+matrix of maxima is at most $L+M_*$ because their intersection occurs
+twice. By \eqref{eq:AB}, $m^2 M_*<m(L+M_*)+rL$. Rearranging proves
+the first bound. Both $1$ and $r$ are at most $m/36$, giving the second.
+\end{proof}
+
+For flat profiles $x,c$ measure their discrepancy by
+\begin{equation}\label{eq:discrepancy}
+ d(x,c)=\int_0^\infty
+ \bigl(\rho(X_t)+\rho(C_t)-2\rho(X_t\cap C_t)\bigr)\,dt.
+\end{equation}
+The two rank differences above the intersection will control two separate
+kinds of changes of level. No metric property of $d$ will be used.
+
+\begin{lemma}\label{lem:center}
+There is a flat profile $c$, continuous in $p$, for which
+\begin{equation}\label{eq:center}
+ H:=\sum_i d(x_i,c)+\sum_j d(y_j,c)<\frac{6rL}{m}.
+\end{equation}
+It has at most $r$ distinct positive values.
+\end{lemma}
+\begin{proof}
+Fix $t>0$ and suppress $t$ in $J_i(T)=\rho(T)+|U_i(t)|-2|T\cap U_i(t)|$.
+The rows are disjoint as occurrences, so with $U=\bigcup_i U_i(t)$ the
+sum $\sum_i J_i(T)$ differs by a constant from
+\[
+ q_U(T)=m\rho(T)-2|T\cap U| .
+\]
+Minimize this function over all subsets of $E$. By submodularity the union
+and intersection of two minimizers are minimizers. The largest minimizer
+$C(U)$ exists and is flat since closure cannot increase the objective.
+
+For $U\subseteq U'$ write $C=C(U)$ and $C'=C(U')$. Then
+\[
+ q_U(C\cap C')+q_{U'}(C\cup C')\le q_U(C)+q_{U'}(C').
+\]
+Indeed, the rank terms obey this inequality by submodularity and the
+contribution of the cardinality terms to the left minus the right is
+$-2|(C\setminus C')\cap (U'\setminus U)|$. Minimality forces equality.
+The largest-minimizer choice gives $C\subseteq C'$.
+
+Thus $C_t=C(\bigcup_i U_i(t))$ defines a flat profile $c$. These sets
+inherit the nesting and left constancy of the thresholds of $u$, and
+$C(\varnothing)=\varnothing$ by looplessness. The inclusion under shifts
+used for \eqref{eq:lipschitz} applies to $C(\cdot)$ as well. It gives
+continuity of $c$ in $u$ and hence in $p$. Distinct positive values of a
+flat profile yield strictly nested nonempty flats, whose ranks are distinct
+integers in $[r]$.
+
+To bound the discrepancy write
+\[
+ Q=\sum_{i,j}\int_0^\infty J_i(Y_{j,t})\,dt
+   =\sum_{i,j}(A_{ij}+B_{ij})<2rL,\qquad
+ D=\sum_i\int_0^\infty J_i(C_t)\,dt .
+\]
+Comparing the minimum at each $t$ with each $Y_{j,t}$ and averaging over
+$j$ gives $D\le Q/m$. The row contribution to $H$ is at most $D$ because
+$\rho(X_{i,t})=|U_i(t)|$ and $\rho(X_{i,t}\cap C_t)\ge |U_i(t)\cap C_t|$.
+For the columns, every $i$ gives the estimate
+\[
+ \rho(Y_{j,t}\cap C_t)
+ \ge |Y_{j,t}\cap U_i(t)|+|C_t\cap U_i(t)|-|U_i(t)|
+\]
+by counting inside the independent set $U_i(t)$. Hence the integrand
+of $d(y_j,c)$ is bounded by $J_i(Y_{j,t})+J_i(C_t)$. Average over $i$,
+integrate and sum over $j$. The column contribution is at most $Q/m+D$,
+so $H\le Q/m+2D<6rL/m$.
+\end{proof}
+
+\section{Compressing levels at several scales}\label{sec:compression}
+We now fix the common profile $c$ of Lemma~\ref{lem:center}. For a flat
+profile $x$ and scale $s\ge0$ put
+\begin{equation}\label{eq:z}
+ z(x,s)=\overline{\max\{(x-s)_+,\min(c,x+s)\}} .
+\end{equation}
+First move each coordinate toward $c$ by at most $s$, then close all
+thresholds. Minima, maxima and shifts act coordinatewise before closure.
+By \eqref{eq:lipschitz}, $z$ depends continuously on $x,c,s$ and is
+$1$-Lipschitz in $s$. As $z(x,0)=x$,
+\begin{equation}\label{eq:close}
+ \norm{z(x,s)-x}\le s.
+\end{equation}
+Call a distinct positive value of a vector a \emph{level}.
+
+\begin{lemma}[Compression]\label{lem:compression}
+Fix $x,c$ and a finite set of positive scales. At every such $s$ we can
+express each coordinate of $z(x,s)$ as one of
+\[
+ 0,\qquad s,\qquad \text{a level of }c,\qquad
+ t-s\ \text{or}\ t+s\quad\text{for a level }t\text{ of }x.
+\]
+For each level $t$ of $x$ let $\lambda_t$ be the largest scale at which
+the chosen expressions use $t$ in either of the last two forms, or zero
+if there is no such use. The expressions can be chosen so that
+\begin{equation}\label{eq:charges}
+ \sum_t\lambda_t\le d(x,c).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+\term{Choose expressions}
+Suppose $b>0$ occurs in $z(x,s)$. Its weak threshold strictly contains
+its strict threshold. From \eqref{eq:z} these two flats are
+\begin{align}
+ \{z(x,s)\ge b\}&=\cl\bigl(X_{b+s}\cup(C_b\cap X_{b-s})\bigr),\label{eq:weak}\\
+ \{z(x,s)> b\}&=\cl\bigl(X_{>b+s}\cup(C_{>b}\cap X_{>b-s})\bigr).\label{eq:strict}
+\end{align}
+For negative thresholds both types of threshold sets of a nonnegative
+vector equal $E$. Zero coordinates of $z$ already have a permitted
+expression. If $b=s$ or $b$ is a level of $c$, take that expression.
+Otherwise $b-s\ne0$ and $C_b=C_{>b}$.
+
+If the intersection inside \eqref{eq:weak} is larger than its counterpart
+in \eqref{eq:strict}, take a witness $e$ in the difference. It belongs
+to $C_b$ and has $x(e)=b-s=t>0$. Take the expression $b=t+s$.
+This choice is valid even when $X_{b+s}$ also jumps. We only need a
+witness for the scalar $b$, which we can use for every coordinate equal
+to $b$.
+
+If the intersections are equal, strict inclusion of the closures yields
+an $e\in X_{b+s}$ outside
+\begin{equation}\label{eq:minus}
+ \cl\bigl(X_{>b+s}\cup(C_b\cap X_{b-s})\bigr).
+\end{equation}
+Indeed, if the latter flat contained all of $X_{b+s}$, the two closures
+would agree. Now $x(e)=b+s=t$ and we take $b=t-s$.
+
+\smallskip
+\noindent\term{Retain one witness per level}
+For each $t$ with $\lambda_t>0$ keep a single use with $s=\lambda_t$ and
+its witness, breaking ties arbitrarily, even between signs. Give this
+level the open interval between $t$ and $b$. We count how many of these
+intervals cover an integration threshold $u>0$. Start from $S=X_u\cap C_u$
+and treat the signs separately.
+
+\smallskip
+\noindent\emph{Minus sign.}
+If $b=t-s<u<t$, the witness lies in $X_u$ and outside
+$\cl(X_{>t}\cup S)$. This follows from \eqref{eq:minus} since
+$C_u\subseteq C_b$ and $X_u\subseteq X_{b-s}$. Insert all such witnesses
+over $S$ in decreasing order of $t$. Earlier witnesses have $x$-value
+strictly above $t$, so each addition raises rank. Their number is at
+most $\rho(X_u)-\rho(S)$.
+
+\smallskip
+\noindent\emph{Plus sign.}
+If $t<u<t+s=b$, the witness lies in $C_u$ and outside $X_{>t}$.
+The latter flat contains $S$ and, in decreasing order of $t$, all earlier
+plus witnesses. Each addition again raises rank, now inside $C_u$.
+There are at most $\rho(C_u)-\rho(S)$ of them.
+
+\smallskip
+\noindent
+Adding these counts and integrating over $u$ gives \eqref{eq:charges} by
+\eqref{eq:discrepancy}. The length counted for each used level is exactly
+its largest scale. The argument needs no independence between the two
+families of witnesses.
+\end{proof}
+
+
+\noindent\term{Example of a simultaneous jump}
+Take the free matroid on two elements, $x=(1,3)$ and $c=(4,0)$. At
+$s=1$ the two coordinates of $z$ both equal $2$. At $b=2$ both
+$X_{b+s}$ and the intersection in \eqref{eq:weak} gain an element
+relative to \eqref{eq:strict}. We can use $2=1+s$ for both coordinates.
+At $s=2$ the compressed vector is $(3,1)$, with expressions $1+s$ and
+$3-s$. Over these two scales, the level $1$ is used three times but
+contributes only $2$ to the sum in \eqref{eq:charges}. The level $3$
+contributes another $2$, and $d(x,c)=6$.
+
+\section{Choosing continuous scores and breaking ties}\label{sec:ties}
+We will choose one scale for each cell. These scales must be large enough
+in sum to make ties expensive, but must also be determined by the
+compressed values themselves.
+
+\subsection{A scale determined by the cell}
+For a fixed distribution $p$ set
+\begin{equation}\label{eq:root}
+ \psi_{ij}(s)=\max_{e\in R_i}\pos{z(x_i,s)(e)-z(y_j,s)(e)},\qquad
+ 3s_{ij}=\psi_{ij}(s_{ij}).
+\end{equation}
+Since $\psi_{ij}$ is $2$-Lipschitz and $\psi_{ij}(0)=M_{ij}$,
+$3s-\psi_{ij}(s)$ is strictly increasing, is nonpositive at zero and
+is nonnegative at $M_{ij}$. The unique root satisfies
+\begin{equation}\label{eq:scales}
+ M_{ij}/5\le s_{ij}\le M_{ij},
+\end{equation}
+using $3s_{ij}\ge M_{ij}-2s_{ij}$ for the lower bound. This also covers
+$M_{ij}=0$. The root depends continuously on $p$, since all roots lie in
+$[0,1]$ and joint continuity forces every subsequential limit to solve
+the limiting equation.
+
+For $e\in R_i$ put $s=s_{ij}$ and assign the permission $(e,j)$ the score
+\begin{equation}\label{eq:score}
+ b_{ej}=\pos{z(x_i,s)(e)-z(y_j,s)(e)-2s}.
+\end{equation}
+The largest score in the cell is $s$ by \eqref{eq:root}. A positive
+score implies $x_i(e)>y_j(e)$ by the two estimates \eqref{eq:close}.
+Thus it certifies a hit in \eqref{eq:hit}. The scores are continuous.
+
+\subsection{Counting independent ratios}
+For each permission $(e,j)$ fix a positive real multiplier $\alpha_{ej}$.
+Choose all these numbers algebraically independent over $\mathbb Q$,
+so that no nonzero polynomial with rational coefficients in them vanishes.
+Such a finite family exists. At each step the field generated over
+$\mathbb Q$ by the earlier choices is countable, so there are only
+countably many roots of nonzero univariate polynomials over that field.
+Choose a positive real outside them. Induction on the number of choices
+proves independence by viewing a proposed polynomial relation as a
+polynomial in the last variable.
+
+\begin{lemma}\label{lem:parameters}
+Take $k$ ratios of the multipliers from disjoint pairs of indices. If
+all $k$ ratios are rational functions over $\mathbb Q$ of the same $N$
+real parameters, evaluated where the denominators are nonzero, then $k\le N$.
+\end{lemma}
+\begin{proof}
+Name the pairs $(u_i,v_i)$, so the $2k$ entries are algebraically
+independent over $\mathbb Q$. Adjoin the $N$ parameters and then
+$v_1,\ldots,v_k$ to $\mathbb Q$. The resulting field contains every
+$u_i$ because it contains $v_i$ and $u_i/v_i$. Its transcendence
+degree is therefore at least $2k$ and at most $N+k$. Hence $k\le N$.
+No independence between the parameters and the multipliers is needed.
+\end{proof}
+
+\subsection{A cell with a strict maximum}
+Write $T_{ej}=\alpha_{ej}b_{ej}$ for the perturbed scores.
+
+\begin{lemma}\label{lem:strict}
+If $m\ge36r$, then for every $p\in\Delta$ there is a cell in which the
+largest perturbed score is positive and attained exactly once.
+\end{lemma}
+\begin{proof}
+Fix $p$ and suppose no such cell exists. Every cell with $s_{ij}>0$
+has a positive maximum, so choose two distinct occurrences $e,e'\in R_i$
+tied there. Their ratio of multipliers satisfies
+\begin{equation}\label{eq:ratio}
+ \frac{\alpha_{ej}}{\alpha_{e'j}}=\frac{b_{e'j}}{b_{ej}} .
+\end{equation}
+Different cells use disjoint pairs of indices, since $e$ fixes its row
+and the second index fixes the column.
+
+\smallskip
+\noindent\term{Eliminate the scales}
+Apply Lemma~\ref{lem:compression} to each row profile $x_i$ at all its
+positive cell scales and to each column profile $y_j$ at all its positive
+cell scales. In a particular positive cell, each relevant compressed
+coordinate has the form $A+ks$ with $s=s_{ij}$, $k\in\{-1,0,1\}$,
+and $A$ zero or a level of the center or of the profile being compressed.
+Choose an occurrence attaining the \emph{unperturbed} maximum in
+\eqref{eq:root}. It need not be one of the two in \eqref{eq:ratio}.
+If its compressed row and column values are $A+ks$ and $B+\ell s$, then
+\[
+   (3-k+\ell)s=A-B,\qquad 1\le 3-k+\ell\le5 .
+\]
+Thus the scale is a rational linear combination of levels used in that
+cell. Both scores on the right in \eqref{eq:ratio} are positive, so
+\eqref{eq:score} expresses their ratio as a rational function of these
+levels and the ones used for the two tied choices. The choice of
+expressions is pointwise. Neither those expressions nor the choice of
+a maximizing occurrence has to vary continuously with $p$.
+
+\smallskip
+\noindent\term{Compare at every cutoff}
+To each level of each row and column profile assign its largest scale
+$\lambda_t$ from Lemma~\ref{lem:compression}. Their sum is at most $H$.
+To each level of the center assign $s_*=\max_{i,j}s_{ij}$. This adds at
+most $rs_*$. Values repeated in different profiles may be counted as
+separate parameters, which only increases the bound.
+
+For any $a\ge0$, every ratio selected in a cell with $s_{ij}>a$ is a
+rational function of parameters assigned a scale greater than $a$.
+This includes the levels used to eliminate $s_{ij}$ itself. Hence
+Lemma~\ref{lem:parameters} gives
+\[
+ \#\{(i,j):s_{ij}>a\}
+ \ \le\ \#\{\text{parameters assigned a scale greater than }a\}.
+\]
+Match every positive cell to a different parameter with assigned scale
+at least its own. To see Hall's condition, take a nonempty set of cells
+of minimum scale $s>0$. Use the last cutoff inequality with $a$ just
+below $s$, above or equal to all parameter scales strictly below $s$.
+Then at least as many parameters have scale at least $s$ as there are
+cells in the set. All of them are available to a cell of minimum scale.
+Summing over the matching
+and using \eqref{eq:scales} gives
+\begin{equation}\label{eq:budget}
+   \frac{L}{5}\ \le\ \sum_{i,j}s_{ij}\ \le\ H+rs_* .
+\end{equation}
+But $s_*\le M_*$, so Lemmas~\ref{lem:peak} and \ref{lem:center} give
+\begin{equation}\label{eq:contradiction}
+ H+rs_* < \left(6+\frac{37}{35}\right)\frac{rL}{m}
+       \le \frac{247}{1260} L < \frac{L}{5}.
+\end{equation}
+This contradicts \eqref{eq:budget} since $L>0$.
+\end{proof}
+
+\section{Assembling the partitions}\label{sec:finish}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+At $p$ award permission $(e,j)$, for $e\in R_i$, precisely when
+\[
+ T_{ej}(p)>0\quad\text{and}\quad T_{ej}(p)>T_{e'j}(p)
+       \quad\text{for every }e'\in R_i\setminus\{e\}.
+\]
+These finitely many strict inequalities define an open set. They
+permit at most one occurrence per cell, including when $r=1$.
+For each $a$, let $O_a$ be the union of these open sets over
+permissions hitting $a$. Lemma~\ref{lem:strict} gives a permission
+at every $p$. Its positive score and \eqref{eq:hit} put $p$ in
+$O_a$ for some $a$ with $p_a>0$.
+Lemma~\ref{lem:sperner} gives a common point of the $O_a$. The
+permissions there hit every test, so Lemma~\ref{lem:rado} supplies
+the required partition.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:core}]
+Choose a common set $K$ of size $n-r$. It is independent as a subset of
+a row basis. In the contraction by $K$, with rank
+$\rho_K(T)=\rho(T\cup K)-|K|$ on the remaining labels, the residual rows
+are bases of rank $r$. When $r>0$ apply Theorem~\ref{thm:main} at width
+$n$. Put each assigned occurrence in its own row and its assigned column.
+If $r=0$ start with the empty array. In both cases each row and column
+has exactly $r$ entries.
+
+View the vacant cells as edges in a bipartite graph on the rows and
+columns. Its degree everywhere is $d=n-r$. If $d>0$, the $d|S|$ edges
+incident with a set $S$ of rows have at least $|S|$ distinct column
+neighbors by the degree bound. Hall's theorem gives a perfect matching. Removing it reduces every
+degree by one. Repeat to partition the vacant cells into $d$ perfect
+matchings.
+
+Use one matching for each label in $K$, always inserting its occurrence
+from the corresponding row. This restores each row and adds $K$ once
+to each column. The contraction formula gives rank $n$ in every column.
+\end{proof}
+
+\subsection*{Remarks}
+The argument gives a sufficient factor of $36$ and does not address
+optimality. The proof uses one fixed finite family of real perturbations
+for all distributions and supplies no running-time guarantee.
+
+\subsection*{Formal verification}
+The \href{\repo}{Lean 4 development}, in Lean 4.36.0 with Mathlib v4.36.0,
+proves both results. The theorem
+\texttt{RotaRectangular.rectangularBases} is Theorem~\ref{thm:main}
+and \texttt{RotaRectangular.commonCore} is Corollary~\ref{cor:core}.
+The first proof enumerates each row, assigns every indexed occurrence
+exactly once and checks both row and label injectivity within each basis.
+The second proof includes zero residual rank. The formal argument
+uses the open-cover lemma above, counts parameters in the algebraic
+matroid over $\mathbb Q$, and constructs the final matchings.
+The file \texttt{Audit.lean} restates both conclusions in Mathlib terms.
+The only axioms reported are propositional extensionality, classical choice
+and quotient soundness. The command \texttt{python3 scripts/verify.py}
+reproduces these checks. The comparisons with earlier work in
+Section~\ref{sec:intro} are outside this verification.
+
+\subsection*{Use of AI tools}
+The underlying argument and an initial review of it were generated by
+cosecant.ai, an AI research agent. OpenAI Codex assisted with the
+reconstruction of the argument, mathematical checks, the Lean
+formalization, literature comparisons and the preparation of the manuscript.
+The agent cosecant.ai is a product of Coresource AI, Inc., with which the
+authors are affiliated.
+
+\begin{thebibliography}{10}
+\bibitem{ampz}
+S.~Arndt, B.~Moseley, K.~Pruhs and M.~Zlatin.
+\emph{Efficiently coloring the intersection of a general matroid and
+combinatorial matroids}. \arxiv{2508.19473v3}, 2026.
+
+\bibitem{bg}
+E.~Berger and H.~Guo.
+\emph{Coloring the intersection of two matroids}. \arxiv{2407.09160}, 2024.
+
+\bibitem{ercan}
+E.~Ercan.
+\emph{Rota's basis conjecture in dimension and characteristic $p$}.
+\arxiv{2612.11136v1}, 2026.
+
+\bibitem{cyclic}
+E.~Ercan.
+\emph{Linear saturation for Rota's basis conjecture in every rank, and
+two copies in almost every even rank}. \arxiv{2612.11180v1}, 2026.
+
+\bibitem{lin}
+Y.-C.~Lin.
+\emph{Rainbow decompositions of disjoint bases in split matroids and
+repeated bases in paving matroids}. \hexcite{2612.01857v1}, 2026.
+
+\bibitem{lattice}
+Y.-C.~Lin.
+\emph{The lattice of rainbow bases in a matroid and a polynomial bound
+for repeated decompositions}. \hexcite{2612.01759v1}, 2026.
+
+\bibitem{chow}
+Y.-C.~Lin.
+\emph{Graphic counterexamples to Chow's rectangular basis conjecture
+up to width $n-2$}. \hexcite{2612.01864v1}, 2026.
+
+\bibitem{ms}
+R.~Montgomery and L.~Sauermann.
+\emph{Asymptotically-tight packing and covering with transversal bases in
+Rota's basis conjecture}. \arxiv{2508.05601}, 2025.
+
+\bibitem{rado}
+R.~Rado. \href{https://doi.org/10.1093/qmath/os-13.1.83}{A theorem on
+independence relations}. \emph{Q. J. Math.} \textbf{13} (1942), 83--89.
+
+\bibitem{schubr}
+S.~Schubr.
+\emph{Rota's basis conjecture with two or three exceptional bases}.
+\href{https://research.luminaryoddities.org/LO-2026-0420/v/4}{Luminary Research Archive, edition 4}, 2026.
+
+\bibitem{sperner}
+E.~Sperner. \href{https://doi.org/10.1007/BF02940617}{Neuer Beweis f\"ur
+die Invarianz der Dimensionszahl und des Gebietes}.
+\emph{Abh. Math. Sem. Univ. Hamburg} \textbf{6} (1928), 265--272.
+\end{thebibliography}
+\end{document}
